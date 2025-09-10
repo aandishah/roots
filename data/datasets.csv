@@ -1,0 +1,13 @@
+Type,Name/Version,Variable Name,Soil Layer,Period,Spatial Coverage,Spatial Resolution,Temporal Resolution,File Size (MB),Time Steps,Status,Dataset Link,Reference,Notes
+LSM-Only,ERA5-Land,surface_soil_moisture|rootzone_soil_moisture,0–7cm (surface) | 0–100cm (rootzone),1950–2025,Global,0.5°,Monthly,353.8,907,✅ Processed,CDS (reanalysis-era5-land),Muñoz-Sabater et al. (2021),Regridded from ~0.1°
+LSM-Only,MERRA-2,surface_soil_moisture|rootzone_soil_moisture,0–5cm (surface) | 0–100cm (rootzone),1980–2025,Global,0.5°,Monthly,247.4,547,✅ Processed,GES DISC (M2T1NXSLV),Gelaro et al. (2017),Regridded from ~0.5°×0.625°
+LSM-Only,CPC,volumetric_soil_moisture,0–160cm (bulk),1948–2025,Global,0.5°,Monthly,212.6,931,⚠️ Single Variable,NOAA PSL,van den Dool et al. (2003),Only bulk variable available
+Satellite-Only,ESA CCI,surface_soil_moisture|rootzone_soil_moisture,0–5cm (surface) | 0–5cm (rootzone),1980–2022,Global,0.5°,Monthly,166.6,516,✅ Processed,ESA CCI Soil Moisture,Liu et al. (2011),Regridded from ~0.25°
+Satellite-Only,SMAP L3,surface_soil_moisture|rootzone_soil_moisture,0–5cm (surface) | 0–5cm (rootzone),2015–2025,Global,0.5°,Monthly,21.2,126,✅ Processed,NSIDC (SPL3SMP),O'Neill et al. (2021),Regridded from EASE grid
+Hybrid,ERA5,surface_soil_moisture|rootzone_soil_moisture,0–7cm (surface) | 0–100cm (rootzone),1980–2025,Global,0.5°,Monthly,307.3,560,✅ Processed,CDS (reanalysis-era5),Hersbach et al. (2020),Regridded from ~0.25°
+Hybrid,GLEAM v4,surface_soil_moisture|rootzone_soil_moisture,0–5cm (surface) | 0–100cm (rootzone),1980–2024,Global,0.5°,Monthly,242.9,540,✅ Processed,GLEAM,Miralles et al. (2024),Regridded from ~0.25°
+Hybrid,GLDAS v2.1,surface_soil_moisture|rootzone_soil_moisture,0–10cm (surface) | 0–100cm (rootzone),2000–2025,Global,0.5°,Monthly,110.2,305,✅ Processed,GES DISC (GLDAS_NOAH025_3H_2.1),Rodell et al. (2004),Regridded from ~0.25°
+Hybrid,GLDAS v2.0,surface_soil_moisture|rootzone_soil_moisture,0–10cm (surface) | 0–100cm (rootzone),1948–2014,Global,0.5°,Monthly,314.8,804,✅ Processed,GES DISC (GLDAS_NOAH025_3H_2.0),Rodell et al. (2004),Regridded from ~0.25°
+Hybrid,FLDAS,surface_soil_moisture|rootzone_soil_moisture,0–10cm (surface) | 0–100cm (rootzone),1982–2025,Global,0.5°,Monthly,216.0,523,✅ Processed,GES DISC (FLDAS_NOAH01_C_GL_M),McNally et al. (2017),Regridded from 0.1°
+ML-Based,SoMo.ML,surface_soil_moisture|rootzone_soil_moisture,0–5cm (surface) | 0–100cm (rootzone),2000–2019,Global,0.5°,Monthly,104.8,240,✅ Processed,Figshare/DOI,Sungmin & Orth (2020),Regridded from ~0.25°
+ML-Based,CASM,soil_moisture,0–100cm (surface only),2002–2020,Global,0.5°,Monthly,878.3,2210,⚠️ Single Variable,Zenodo/DOI,Skulovich & Gentine (2023),Bilinear interpolated from 0.25°

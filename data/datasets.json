@@ -1,0 +1,129 @@
+{
+  "ERA5": {
+    "type": "hybrid",
+    "source": "CDS",
+    "variables": ["swvl1", "swvl2", "swvl3"],
+    "layer_depths_m": [0.07, 0.21, 0.72],
+    "precomputed": false,
+    "notes": "Use --convert-to-volumetric only if computing storage from layers; swvl* are already volumetric."
+  },
+  "ERA5-Land": {
+    "type": "lsm-only",
+    "source": "CDS",
+    "variables": ["swvl1", "swvl2", "swvl3", "swvl4"],
+    "layer_depths_m": [0.07, 0.21, 0.72, 1.89],
+    "precomputed": false,
+    "notes": "Hourly 0.1°."
+  },
+  "GLDAS_NOAH_v2_1": {
+    "type": "hybrid",
+    "source": "GES_DISC",
+    "variables": [
+      "SoilMoi0_10cm_inst",
+      "SoilMoi10_40cm_inst",
+      "SoilMoi40_100cm_inst",
+      "SoilMoi100_200cm_inst"
+    ],
+    "layer_depths_m": [0.10, 0.30, 0.60, 1.00],
+    "precomputed": false,
+    "notes": "3-hourly 0.25°."
+  },
+  "GLDAS_NOAH_v2_0": {
+    "type": "hybrid",
+    "source": "GES_DISC",
+    "variables": [
+      "SoilMoi0_10cm_inst",
+      "SoilMoi10_40cm_inst",
+      "SoilMoi40_100cm_inst",
+      "SoilMoi100_200cm_inst"
+    ],
+    "layer_depths_m": [0.10, 0.30, 0.60, 1.00],
+    "precomputed": false,
+    "notes": "Through 2014."
+  },
+  "FLDAS": {
+    "type": "hybrid",
+    "source": "GES_DISC",
+    "variables": [
+      "SoilMoi00_10cm_tavg",
+      "SoilMoi10_40cm_tavg",
+      "SoilMoi40_100cm_tavg",
+      "SoilMoi100_200cm_tavg"
+    ],
+    "layer_depths_m": [0.10, 0.30, 0.60, 1.00],
+    "precomputed": false,
+    "notes": "Monthly or 3-hourly tavg depending on product."
+  },
+  "MERRA2_root": {
+    "type": "lsm-only",
+    "source": "GES_DISC",
+    "variables": ["RZMC"],
+    "precomputed": true,
+    "notes": "Regrid as precomputed root-zone storage; units dataset-specific."
+  },
+  "MERRA2_surface": {
+    "type": "lsm-only",
+    "source": "GES_DISC",
+    "variables": ["SFMC"],
+    "precomputed": true,
+    "notes": "Regrid surface soil moisture; already volumetric."
+  },
+  "GLEAM_4_2": {
+    "type": "hybrid",
+    "source": "GLEAM",
+    "variables": ["SMrz"],
+    "precomputed": true,
+    "notes": "Root-zone product; regrid only."
+  },
+  "GLEAM_4_1a": {
+    "type": "hybrid",
+    "source": "GLEAM",
+    "variables": ["SMrz"],
+    "precomputed": true,
+    "notes": "Root-zone product; regrid only."
+  },
+  "CPC": {
+    "type": "lsm-only",
+    "source": "NOAA_PSL",
+    "variables": ["soilw"],
+    "precomputed": true,
+    "notes": "Monthly global ~0.5°."
+  },
+  "ESA_CCI_surface": {
+    "type": "satellite-only",
+    "source": "ESA_CCI",
+    "variables": ["sm"],
+    "precomputed": true,
+    "notes": "Daily surface SM 0.25°."
+  },
+  "SMAP_L3_surface": {
+    "type": "satellite-only",
+    "source": "NSIDC",
+    "variables": ["soil_moisture"],
+    "precomputed": true,
+    "notes": "SPL3SMP surface SM, ~36 km, 2–3 day."
+  },
+  "SMAP_L4_rootzone": {
+    "type": "hybrid",
+    "source": "NSIDC",
+    "variables": ["sm_rootzone"],
+    "precomputed": true,
+    "notes": "SPL4SMGP root-zone SM, ~9 km, 3-hourly."
+  },
+  "SoMo_ml": {
+    "type": "ml-based",
+    "source": "Figshare/DOI",
+    "variables": ["rootzone"],
+    "precomputed": true,
+    "notes": "Daily 0.25° root-zone (2000–2019)."
+  },
+  "CASM": {
+    "type": "ml-based",
+    "source": "Zenodo/DOI",
+    "variables": ["CASM_soil_moisture"],
+    "precomputed": true,
+    "notes": "3-day 0.25° root-zone (2002–2020)."
+  }
+}
+
+
