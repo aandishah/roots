@@ -14,6 +14,8 @@ title: About
 </p>
 <hr/>
 
+---
+
 <!-- =======================
      HEADER / BANNER IMAGE
      ======================= -->
@@ -22,29 +24,21 @@ title: About
        alt="ROOTS header image" 
        style="width: 90%; border-radius: 10px;">
 </p>
-<!-- 
+
 <!-- Optional logo under banner -->
 <p align="center" style="margin: 1rem 0 2rem 0;">
   <img src="{{ site.baseurl }}/assets/img/roots-logo.png" 
        alt="ROOTS logo" 
        style="width: 160px;">
-</p> -->
+</p>
 
 ---
 
 ## Project description
 
-**ROOTS (Re-gridded Observations Of Terrestrial Soil Moisture)** is a
-collaborative project that provides a harmonized global soil-moisture dataset
-for studying hydroclimate variability, droughts, and pluvials. It is designed
-to support:
+**ROOTS (Re-gridded Observations Of Terrestrial Soil Moisture)** iThis project processes 11 different soil moisture datasets from various sources (satellite, reanalysis, land surface models, and machine learning) and combines them into a single, harmonized dataset with consistent spatial and temporal resolution. The pipeline handles different data formats, coordinate systems, and temporal coverage to create a comprehensive global soil moisture dataset spanning 1948-2025.
 
-- global drought and pluvial analyses,  
-- multi-dataset soil-moisture comparisons,  
-- teleconnection and climate-mode assessments,  
-- long-term changes in hydroclimate variability.
-
-ROOTS emphasizes transparent methodology, consistent multi-product processing,
+ROOTS emphasizes transparent methodology, consistent mlti-product processing,
 and scientific reproducibility.
 
 ---
