@@ -6,14 +6,15 @@ title: ROOTS
 # ROOTS: Re-gridded Observations Of Terrestrial Soil Moisture
 
 <p>
-<a href="/">Home</a> |
-<a href="/dataset/">Dataset</a> |
-<a href="/access/">Access</a> |
-<a href="/validation/">Validation</a> |
-<a href="/tutorials/">Tutorials</a> |
-<a href="/about/">About</a>
+  <a href="{{ site.baseurl }}/">Home</a> |
+  <a href="{{ site.baseurl }}/dataset/">Dataset</a> |
+  <a href="{{ site.baseurl }}/access/">Access</a> |
+  <a href="{{ site.baseurl }}/validation/">Validation</a> |
+  <a href="{{ site.baseurl }}/tutorials/">Tutorials</a> |
+  <a href="{{ site.baseurl }}/about/">About</a>
 </p>
 <hr/>
+
 
 
 Welcome to the ROOTS dataset site.  
