@@ -4,7 +4,7 @@ A comprehensive Python pipeline for downloading, processing, and combining multi
 
 ---
 <p align="center" style="margin: 2rem 0;">
-  <img src="{{ site.baseurl }}/assets/img/roots-banner.png" 
+  <img src="/assets/img/roots-banner.png" 
        alt="ROOTS header image" 
        style="width: 90%; border-radius: 10px;">
 </p>
