@@ -5,37 +5,42 @@ title: About
 
 # About ROOTS
 
+<p>
+<a href="/roots/web/">Home</a> |
+<a href="/roots/web/dataset/">Dataset</a> |
+<a href="/roots/web/access/">Access</a> |
+<a href="/roots/web/validation/">Validation</a> |
+<a href="/roots/web/tutorials/">Tutorials</a> |
+<a href="/roots/web/about/">About</a>
+</p>
+<hr/>
+
+
 ## Project description
 
 **ROOTS** (Re-gridded Observations Of Terrestrial Soil Moisture) is a
-collaborative project that provides a harmonized global soil-moisture dataset
-for studying hydroclimate variability, droughts, and pluvials. ROOTS is
-co-developed as part of ongoing research into global drought and wetness
-dynamics, with an emphasis on multi-dataset consistency and transparent
-methods.
+harmonized global soil-moisture dataset designed to support research on
+hydroclimate variability, droughts, and pluvials.
+
 
 ## People
 
-ROOTS is a collaboration between:
+- **Aandishah Tehzeeb Samara** – developer (Ph.D. candidate, Columbia University)  
+- Advisors and collaborators (to be listed here).  
 
-- **Aandishah Tehzeeb Samara** – Columbia University  
-  - Email: aandishah.s@columbia.edu  
+Add affiliations, links, or ORCID IDs as needed.
 
-- **Stephen Cropped** – UCLA  
-  - Email: croppers@g.ucla.edu  
+## How to cite ROOTS
 
-## Code & repository
+Once the dataset and paper are public, provide the official citation, e.g.:
 
-The ROOTS codebase, processing scripts, and documentation are hosted on GitHub:
+ONCE DONE. ADD IN PREP? 
 
-- GitHub repository: https://github.com/aandishah/roots/
 
-Users are welcome to open issues, suggest improvements, or contribute via pull
-requests as the project evolves.
 
 ## Contact
 
-For questions, collaborations, or data-related feedback, please reach out to:
+Add your preferred contact details here, for example:
 
-- **Aandishah Tehzeeb Samara** – aandishah.s@columbia.edu  
-- **Stephen Cropped** – croppers@g.ucla.edu  
+- Email: *your.email@institution.edu*  
+- GitHub: https://github.com/your-username  
