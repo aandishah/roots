@@ -16,9 +16,6 @@ title: Access
 <hr/>
 
 
-This page will list the official locations where ROOTS is hosted
-(e.g., Zenodo, institutional repository, or other data servers).
-
 ## Data locations (placeholders)
 
 - Primary archive (DOI): *to be added*  
@@ -50,5 +47,3 @@ ts = ds['sm_ens_mean'].weighted(weights).mean(dim=("lat", "lon"))
 ts.plot()
 ```
 
-Update the variable names in the example once the final ROOTS NetCDF structure
-is fixed.
