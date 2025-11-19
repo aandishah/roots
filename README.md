@@ -2,6 +2,15 @@
 
 A comprehensive Python pipeline for downloading, processing, and combining multiple global soil moisture datasets into a unified, standardized format.
 
+---
+<p align="center" style="margin: 2rem 0;">
+  <img src="{{ site.baseurl }}/assets/img/roots-banner.png" 
+       alt="ROOTS header image" 
+       style="width: 90%; border-radius: 10px;">
+</p>
+
+---
+
 ## Overview
 
 This project processes 11 different soil moisture datasets from various sources (satellite, reanalysis, land surface models, and machine learning) and combines them into a single, harmonized dataset with consistent spatial and temporal resolution. The pipeline handles different data formats, coordinate systems, and temporal coverage to create a comprehensive global soil moisture dataset spanning 1948-2025.
