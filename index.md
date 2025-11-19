@@ -35,13 +35,13 @@ coverage, resolution, and processing status.
 
 | Dataset     | Type            | Temporal Coverage | Spatial Resolution | Variables               | Status        |
 |-------------|-----------------|-------------------|--------------------|--------------------------|---------------|
-| **ERA5**        | Hybrid          | 1980–2025         | 0.5°               | Surface + Rootzone       | ✅ Processed  |
-| **ERA5-Land**   | LSM-Only        | 1950–2025         | 0.5°               | Surface + Rootzone       | ✅ Processed  |
-| **MERRA-2**     | LSM-Only        | 1980–2025         | 0.5°               | Surface + Rootzone       | ✅ Processed  |
+| **ERA5**        | Hybrid          | 1980–2025         | 0.5°               | Surface + Rootzone       |   ✓ Processed  |
+| **ERA5-Land**   | LSM-Only        | 1950–2025         | 0.5°               | Surface + Rootzone       |   ✓ Processed  |
+| **MERRA-2**     | LSM-Only        | 1980–2025         | 0.5°               | Surface + Rootzone       |   ✓ Processed  |
 | **CPC**         | LSM-Only        | 1948–2025         | 0.5°               | Bulk (Single Variable)   |   ✓ Processed |
-| **SMAP L3**     | Satellite-Only  | 2015–2025         | 0.5°               | Surface + Rootzone       | ✅ Processed  |
+| **SMAP L3**     | Satellite-Only  | 2015–2025         | 0.5°               | Surface + Rootzone       |   ✓ Processed  |
 | **ESA CCI**     | Satellite-Only  | 1980–2022         | 0.5°               | Surface + Rootzone       |   ✓ Processed |
-| **GLEAM v4**    | Hybrid          | 1980–2024         | 0.5°               | Surface + Rootzone       | ✅ Processed  |
+| **GLEAM v4**    | Hybrid          | 1980–2024         | 0.5°               | Surface + Rootzone       |   ✓ Processed  |
 | **GLDAS v2.0**  | Hybrid          | 1948–2014         | 0.5°               | Surface + Rootzone       |   ✓ Processed |
 | **GLDAS v2.1**  | Hybrid          | 2000–2025         | 0.5°               | Surface + Rootzone       |   ✓ Processed |
 | **FLDAS**       | Hybrid          | 1982–2025         | 0.5°               | Surface + Rootzone       |   ✓ Processed |
@@ -52,7 +52,7 @@ coverage, resolution, and processing status.
 
 > PAPER EXAMPLE., *et al.* (20XX):  
 > *Re-gridded Observations Of Terrestrial Soil Moisture (ROOTS) v1.x.*  
-> Dataset, DOI: `10.XXXX/zenodo.XXXXXXX`.
+> Zenodo Dataset DOI: `10.5281/zenodo.17468164 `.
 
 More detailed citation information will be added once the dataset and paper are finalized.
 

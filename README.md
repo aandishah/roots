@@ -177,24 +177,13 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 If you use this dataset in your research, please cite:
 
-```bibtex
-@software{roots_soil_moisture,
-  title={ROOTS: Global Soil Moisture Dataset Processing Pipeline},
-  author={[Your Name]},
-  year={2024},
-  url={https://github.com/yourusername/roots}
-}
-```
+> PAPER EXAMPLE., *et al.* (20XX):  
+> *Re-gridded Observations Of Terrestrial Soil Moisture (ROOTS) v1.x.*  
+> Zenodo Dataset DOI: `10.5281/zenodo.17468164 `.
 
 ## Acknowledgments
 
-This project builds upon data from multiple sources:
-- ECMWF (ERA5, ERA5-Land)
-- NASA (MERRA-2, GLDAS, FLDAS, SMAP)
-- ESA (CCI Soil Moisture)
-- GLEAM project
-- NOAA (CPC)
-- Various research groups (SoMo.ML, CASM)
+UPDATE 
 
 ## Contact
 
