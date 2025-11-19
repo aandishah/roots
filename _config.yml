@@ -1,0 +1,7 @@
+theme: jekyll-theme-minimal
+
+title: "ROOTS: Re-gridded Observations Of Terrestrial Soil Moisture"
+description: "A harmonized soil-moisture dataset for global drought and pluvial analysis."
+
+url: "https://aandishah.github.io"
+baseurl: "/roots"
