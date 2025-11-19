@@ -15,6 +15,5 @@ title: About
 </p>
 <hr/>
 
-
 ROOTS is a collaborative initiative.  
 More project details, credits, and contacts will go here.
