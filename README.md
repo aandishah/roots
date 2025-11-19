@@ -1,4 +1,4 @@
-# ROOTS: Global Soil Moisture Dataset Processing Pipeline
+# ROOTS: Re-gridded Observations Of Terrestrial Soil Moisture
 
 A comprehensive Python pipeline for downloading, processing, and combining multiple global soil moisture datasets into a unified, standardized format.
 
