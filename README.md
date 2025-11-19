@@ -61,7 +61,7 @@ roots/
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/yourusername/roots.git
+   git clone https://github.com/aandishah/roots.git
    cd roots
    ```
 
@@ -196,6 +196,9 @@ This project builds upon data from multiple sources:
 - NOAA (CPC)
 - Various research groups (SoMo.ML, CASM)
 
-## Support
+## Contact
 
-For questions or issues, please open an issue on GitHub or contact [your-email@domain.com].
+For questions or project collaboration:
+
+- **Aandishah Tehzeeb Samara** — `aandishah.s@columbia.edu`  
+- **Stephen Cropped** — `croppers@g.ucla.edu`  
