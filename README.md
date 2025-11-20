@@ -201,4 +201,4 @@ UPDATE
 For questions or project collaboration:
 
 - **Aandishah Tehzeeb Samara** — `aandishah.s@columbia.edu`  
-- **Stephen Cropped** — `croppers@g.ucla.edu`  
+- **Stephen Cropper** — `croppers@g.ucla.edu`  
