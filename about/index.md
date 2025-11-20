@@ -71,7 +71,7 @@ and scientific reproducibility.
     <img src="{{ site.baseurl }}/assets/img/stephen.jpg"
          alt="Photo of Stephen Cropped"
          style="width: 100%; border-radius: 10px; margin-bottom: 0.6rem;">
-    <strong>Stephen Cropped</strong><br>
+    <strong>Stephen Cropper</strong><br>
     UCLA<br>
     <a href="mailto:croppers@g.ucla.edu">croppers@g.ucla.edu</a>
   </div>
@@ -85,6 +85,6 @@ and scientific reproducibility.
 For questions or project collaboration:
 
 - **Aandishah Tehzeeb Samara** — `aandishah.s@columbia.edu`  
-- **Stephen Cropped** — `croppers@g.ucla.edu`  
+- **Stephen Cropper** — `croppers@g.ucla.edu`  
 
 You can also follow changes through the GitHub Issues and Releases pages.
