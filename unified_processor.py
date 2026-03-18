@@ -23,6 +23,10 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 # Import from modular scripts (lazy imports to avoid dependency issues)
+def _get_land_mask_and_clip():
+    from modules.soil_moisture_prep import _apply_land_mask_and_clip
+    return _apply_land_mask_and_clip
+
 def _get_soil_moisture_prep():
     from modules.soil_moisture_prep import process_root_zone_soil_moisture, _open_dataset_with_fallback
     return process_root_zone_soil_moisture, _open_dataset_with_fallback
@@ -266,12 +270,14 @@ def regrid_gldas_custom(version: str, start_year: int, end_year: int) -> None:
         ds_final = ds_final.sortby('time')
     except Exception:
         pass
+    # Apply land mask and latitude clipping
+    ds_final = _get_land_mask_and_clip()(ds_final)
     ds_final.to_netcdf(final_path, encoding=encoding)
     try:
         ds_final.close()
     except Exception:
         pass
-    
+
     print(f"✅ GLDAS {version} processing complete: {final_path}")
     file_size = final_path.stat().st_size / (1024**2)
     print(f"   File size: {file_size:.1f} MB")
@@ -339,7 +345,7 @@ def fast_regrid_gldas_yearwise(version: str, start_year: int, end_year: int) -> 
         if fac_lon < 1: fac_lon = 1
 
         # Coarsen by block mean with trim boundary
-        da_coarse = da.coarsen(lat=fac_lat, lon=fac_lon, boundary="trim").mean()
+        da_coarse = da.coarsen(lat=fac_lat, lon=fac_lon, boundary="trim").mean(skipna=True)
 
         # Assign coarsened coordinates to exact window means for reproducibility
         nlat = (len(lat_vals) // fac_lat)
@@ -480,6 +486,8 @@ def fast_regrid_gldas_yearwise(version: str, start_year: int, end_year: int) -> 
     print(f"Creating final combined file: {final_path}")
     ds_all = xr.open_mfdataset([str(p) for p in sorted(yearly_paths)], combine="by_coords", decode_times=False)
     ds_all = ds_all.sortby("time")
+    # Apply land mask and latitude clipping
+    ds_all = _get_land_mask_and_clip()(ds_all)
     encoding = {
         "surface_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
         "rootzone_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
@@ -599,6 +607,8 @@ def combine_gleam_v42a_to_single() -> None:
         "surface_soil_moisture": {"_FillValue": _np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
         "rootzone_soil_moisture": {"_FillValue": _np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
     }
+    # Apply land mask and latitude clipping
+    ds_out = _get_land_mask_and_clip()(ds_out)
     ds_out.to_netcdf(out_path, encoding=encoding)
     try: ds_out.close()
     except Exception: pass
@@ -898,9 +908,11 @@ def fast_regrid_casm() -> None:
             "surface_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
             "rootzone_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
         }
+        # Apply land mask and latitude clipping
+        combined = _get_land_mask_and_clip()(combined)
         combined.to_netcdf(final_path, encoding=encoding)
         combined.close()
-        
+
         print(f"✅ Final CASM file: {final_path}")
         
         # Clean up yearly files to save space
@@ -1062,7 +1074,7 @@ def fast_regrid_somo_ml() -> None:
                     lat_size = da.sizes['lat']
                     lon_size = da.sizes['lon']
                     if lat_size % 2 == 0 and lon_size % 2 == 0:
-                        da_coarse = da.coarsen(lat=2, lon=2, boundary='trim').mean()
+                        da_coarse = da.coarsen(lat=2, lon=2, boundary='trim').mean(skipna=True)
                         # Assign proper coordinates
                         lat_orig = da['lat'].values
                         lon_orig = da['lon'].values
@@ -1153,8 +1165,10 @@ def fast_regrid_somo_ml() -> None:
                 combined = combined.isel(lon=lon_order)
         
         # Write final compressed file
+        # Apply land mask and latitude clipping
+        combined = _get_land_mask_and_clip()(combined)
         encoding = {
-            v: {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4} 
+            v: {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4}
             for v in combined.data_vars
         }
         try:
@@ -1163,7 +1177,7 @@ def fast_regrid_somo_ml() -> None:
             combined.to_netcdf(final_path, encoding=encoding)
         try: combined.close()
         except Exception: pass
-        
+
         print(f"✅ Final SoMo_ML file: {final_path}")
         
         # Cleanup yearly files
@@ -1190,6 +1204,7 @@ def fast_regrid_somo_ml() -> None:
                 yearly_datasets.append(ds)
             
             combined_alt = xr.concat(yearly_datasets, dim='time').sortby('time')
+            combined_alt = _get_land_mask_and_clip()(combined_alt)
             combined_alt.to_netcdf(final_path, encoding=encoding)
             
             for ds in yearly_datasets:
@@ -1382,10 +1397,12 @@ def fast_regrid_esa_cci() -> None:
         "rootzone_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
     }
     
+    # Apply land mask and latitude clipping
+    combined = _get_land_mask_and_clip()(combined)
     combined.to_netcdf(final_path, encoding=encoding)
     try: combined.close()
     except Exception: pass
-    
+
     print(f"✅ Final ESA-CCI file: {final_path}")
     file_size = final_path.stat().st_size / (1024**2)
     print(f"   File size: {file_size:.1f} MB")
@@ -1440,7 +1457,7 @@ def fast_regrid_fldas() -> None:
 
         # Coarsen 5x5 (0.1° -> 0.5°) with trim boundary
         if "lat" in da.dims and "lon" in da.dims:
-            da_coarse = da.coarsen(lat=5, lon=5, boundary="trim").mean()
+            da_coarse = da.coarsen(lat=5, lon=5, boundary="trim").mean(skipna=True)
             
             # Assign proper coordinates for reproducibility
             lat_vals = da["lat"].values
@@ -1614,6 +1631,8 @@ def fast_regrid_fldas() -> None:
         "surface_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
         "rootzone_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
     }
+    # Apply land mask and latitude clipping
+    ds_all = _get_land_mask_and_clip()(ds_all)
     ds_all.to_netcdf(final_path, encoding=encoding)
     try: ds_all.close()
     except Exception: pass
@@ -1846,11 +1865,13 @@ def process_smap_l3_all() -> None:
         "observation_count": {"dtype": "int16", "zlib": True, "complevel": 4}
     }
     
+    # Apply land mask and latitude clipping
+    ds_all = _get_land_mask_and_clip()(ds_all)
     ds_all.to_netcdf(final_path, encoding=encoding)
     ds_all.close()
-    
+
     print(f"✅ Final written: {final_path}")
-    
+
     # Optionally clean up yearly files
     # for f in yearly_files:
     #     f.unlink()
@@ -2049,7 +2070,7 @@ def stream_regrid_gleam_lowmem() -> None:
                 
                 # Coarsen if needed using correct factor
                 if needs_coarsen and {"lat", "lon"} <= set(da.dims):
-                    da = da.coarsen(lat=coarsen_factor, lon=coarsen_factor, boundary="trim").mean()
+                    da = da.coarsen(lat=coarsen_factor, lon=coarsen_factor, boundary="trim").mean(skipna=True)
                 
                 return da.astype("float32").values
             finally:
@@ -2161,7 +2182,7 @@ def stream_regrid_somo_ml_lowmem() -> None:
             da_sample = da_sample.assign_coords(lon=np.sort(lon_vals))
         
         # Apply 2x2 coarsen to get target grid
-        da_coarse = da_sample.isel(time=0).coarsen(lat=2, lon=2, boundary="trim").mean()
+        da_coarse = da_sample.isel(time=0).coarsen(lat=2, lon=2, boundary="trim").mean(skipna=True)
         lat_target = da_coarse["lat"].values
         lon_target = da_coarse["lon"].values
     finally:
@@ -2272,7 +2293,7 @@ def stream_regrid_somo_ml_lowmem() -> None:
                                 order = np.argsort(lon_vals)
                                 da = da.assign_coords(lon=lon_vals).isel(lon=order)
                             # Coarsen 2x2
-                            da_coarse = da.coarsen(lat=2, lon=2, boundary="trim").mean()
+                            da_coarse = da.coarsen(lat=2, lon=2, boundary="trim").mean(skipna=True)
                             return da_coarse.astype("float32")
                         
                         # Process each layer
@@ -2411,7 +2432,7 @@ def stream_regrid_esa_cci_lowmem() -> None:
         # 2x2 block-mean with trimmed boundary
         if {"lat", "lon"} <= set(da.dims):
             lat_size = da.sizes["lat"]; lon_size = da.sizes["lon"]
-            da_c = da.coarsen(lat=2, lon=2, boundary="trim").mean()
+            da_c = da.coarsen(lat=2, lon=2, boundary="trim").mean(skipna=True)
             # Assign coarsened coordinates to exact window means for reproducibility
             lat_orig = np.asarray(da["lat"].values)
             lon_orig = np.asarray(da["lon"].values)
@@ -2796,6 +2817,8 @@ def regrid_merra2_monthly() -> None:
             "surface_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
             "rootzone_soil_moisture": {"_FillValue": np.nan, "dtype": "float32", "zlib": True, "complevel": 4},
         }
+        # Apply land mask and latitude clipping
+        ds_all = _get_land_mask_and_clip()(ds_all)
         ds_all.to_netcdf(out_all, encoding=enc)
         print(f"Combined file written: {out_all}")
         print(f"Temporal coverage: {ds_all.time.min().values} to {ds_all.time.max().values}")

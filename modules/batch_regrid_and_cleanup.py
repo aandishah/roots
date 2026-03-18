@@ -99,14 +99,19 @@ def _regrid_dir(src_dir: Path, dst_dir: Path, var_map: List[Tuple[List[str], Lis
         f for f in sorted(src_dir.iterdir())
         if f.is_file() and f.suffix.lower() in {".nc", ".nc4"}
     ]
+
+    # Cache xESMF regridder across files with the same grid (major speedup)
+    _cached_regridder = None
+    _cached_grid_key = None
+
     for f in files:
         dst = dst_dir / f.name
-        
+
         # Check if file is large and should use chunked processing
         if _is_large_file(f):
             print(f"Large file detected ({f.stat().st_size / (1024**3):.1f} GB): {f.name}")
             print("Using chunked processing to avoid memory issues...")
-            
+
             # Find appropriate variable mapping
             layer_config = None
             with _open_dataset_with_fallback(str(f)) as ds_check:
@@ -115,11 +120,11 @@ def _regrid_dir(src_dir: Path, dst_dir: Path, var_map: List[Tuple[List[str], Lis
                     if has_all:
                         layer_config = (layer_names, layer_depths, from_layers)
                         break
-            
+
             if layer_config is None:
                 print(f"Skip {f}: variables not found")
                 continue
-                
+
             layer_names, layer_depths, from_layers = layer_config
             success = _regrid_single_file_chunked(
                 src_file=f,
@@ -129,17 +134,39 @@ def _regrid_dir(src_dir: Path, dst_dir: Path, var_map: List[Tuple[List[str], Lis
                 from_layers=from_layers,
                 progress_desc=f"Processing {f.name}"
             )
-            
+
             if success:
                 os.remove(f)
                 print(f"Chunked regridding completed: {f.name} -> {dst}; removed source")
             else:
                 print(f"Chunked regridding failed: {f.name}")
-                
+
         else:
             # Use original processing for smaller files
             try:
                 ds = _open_dataset_with_fallback(str(f))
+
+                # Determine grid key for regridder caching
+                grid_key = None
+                for dim_name in ("lat", "latitude", "y"):
+                    if dim_name in ds.dims:
+                        lat_size = ds.dims[dim_name]
+                        break
+                else:
+                    lat_size = 0
+                for dim_name in ("lon", "longitude", "x"):
+                    if dim_name in ds.dims:
+                        lon_size = ds.dims[dim_name]
+                        break
+                else:
+                    lon_size = 0
+                grid_key = (lat_size, lon_size)
+
+                # Reuse cached regridder if grid matches
+                use_regridder = None
+                if _cached_regridder is not None and grid_key == _cached_grid_key:
+                    use_regridder = _cached_regridder
+
                 # Try in order of provided mappings
                 out_ds = None
                 for layer_names, layer_depths, from_layers in var_map:
@@ -152,6 +179,7 @@ def _regrid_dir(src_dir: Path, dst_dir: Path, var_map: List[Tuple[List[str], Lis
                         layer_depths=layer_depths,
                         from_layers=from_layers,
                         convert_to_volumetric=(layer_depths is not None),
+                        regridder=use_regridder,
                     )
                     break
                 if out_ds is None:
@@ -1059,7 +1087,10 @@ def regrid_esa_cci() -> None:
             continue
     
     print(f"Processing {len(monthly_groups)} months of data...")
-    
+
+    # Cache xESMF regridder across months (all ESA CCI files share the same 0.25° grid)
+    _cached_regridder = None
+
     # Process each month
     for year_month, files in sorted(monthly_groups.items()):
         year = int(year_month[:4])
@@ -1089,12 +1120,14 @@ def regrid_esa_cci() -> None:
             combined_ds.close()
             
             # Process with regridding (ESA CCI sm is already surface soil moisture)
+            # Pass cached regridder if available (all months share same 0.25° grid)
             regridded_ds = process_root_zone_soil_moisture(
                 ds_sm=monthly_mean,
                 layer_names=['sm'],  # ESA CCI soil moisture variable
                 from_layers=False,   # Already a surface product
                 convert_to_volumetric=False,  # ESA CCI is already volumetric
-                regrid_resolution=0.5
+                regrid_resolution=0.5,
+                regridder=_cached_regridder,
             )
             
             # Add temporal information
