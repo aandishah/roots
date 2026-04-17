@@ -15,6 +15,8 @@ import datetime
 import json
 from typing import Dict, Iterable, List, Optional
 
+from pathlib import Path
+
 import numpy as np
 import xarray as xr
 try:
@@ -32,6 +34,42 @@ try:  # pragma: no cover - optional dependency
 except Exception:
     _HAS_SCIPY = False
     griddata = None
+
+# ---------------------------------------------------------------------------
+# Land mask and latitude clipping defaults
+# ---------------------------------------------------------------------------
+_MODULE_DIR = Path(__file__).resolve().parent
+_DEFAULT_LAND_MASK_PATH = _MODULE_DIR.parent / "data" / "land_mask_0.5deg.nc"
+LAT_CLIP_MIN = -60.0
+LAT_CLIP_MAX = 60.0
+
+# Cache the land mask DataArray so it is only loaded once per process
+_land_mask_cache: Optional[xr.DataArray] = None
+
+
+def _get_land_mask(mask_path: Optional[str] = None) -> xr.DataArray:
+    """Return the land mask DataArray (1=land, 0=ocean), loading from disk once."""
+    global _land_mask_cache
+    path = Path(mask_path) if mask_path else _DEFAULT_LAND_MASK_PATH
+    if _land_mask_cache is None:
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Land mask not found at {path}. Run create_land_mask.py first."
+            )
+        ds = xr.open_dataset(path)
+        _land_mask_cache = ds["land"]
+    return _land_mask_cache
+
+
+def _apply_land_mask_and_clip(ds: xr.Dataset) -> xr.Dataset:
+    """Apply the default land mask and clip to LAT_CLIP_MIN–LAT_CLIP_MAX."""
+    land = _get_land_mask()
+    mask_aligned = land.reindex(lat=ds.lat, lon=ds.lon, method="nearest")
+    ds = ds.where(mask_aligned == 1)
+    ds = ds.sel(lat=slice(LAT_CLIP_MIN, LAT_CLIP_MAX))
+    ds.attrs["land_mask_applied"] = f"Natural Earth 110m via {_DEFAULT_LAND_MASK_PATH.name}"
+    ds.attrs["latitude_clipped"] = f"{LAT_CLIP_MIN} to {LAT_CLIP_MAX}"
+    return ds
 
 
 def _open_dataset_with_fallback(path: str) -> xr.Dataset:
@@ -108,6 +146,7 @@ def process_root_zone_soil_moisture(
     regrid_resolution: float = 0.5,
     chunking: Optional[Dict[str, int]] = None,
     prefer_coarsen: bool = False,
+    regridder=None,
 ) -> xr.Dataset:
     """
     Compute and regrid root zone soil moisture with optional volumetric conversion.
@@ -233,101 +272,61 @@ def process_root_zone_soil_moisture(
         "lon": ("lon", target_lon.astype("float64")),
     })
 
-    # Fast path: block-mean coarsen when preferred and grid is an integer multiple
+    # Always try block-mean coarsen first — much faster when grid is integer multiple
     soilw_regridded = None
-    if prefer_coarsen:
-        try:
-            if ("lat" in ds_proc.dims) and ("lon" in ds_proc.dims):
-                lat_vals = np.asarray(ds_proc["lat"].values, dtype="float64")
-                lon_vals = np.asarray(ds_proc["lon"].values, dtype="float64")
-                dlat = float(np.nanmedian(np.abs(np.diff(lat_vals)))) if lat_vals.size > 1 else np.nan
-                dlon = float(np.nanmedian(np.abs(np.diff(lon_vals)))) if lon_vals.size > 1 else np.nan
-                if np.isfinite(dlat) and np.isfinite(dlon) and dlat > 0 and dlon > 0:
-                    fac_lat = regrid_resolution / dlat
-                    fac_lon = regrid_resolution / dlon
-                    fac_lat_i = max(1, int(round(fac_lat)))
-                    fac_lon_i = max(1, int(round(fac_lon)))
-                    if (
-                        abs(fac_lat - fac_lat_i) < 1e-3
-                        and abs(fac_lon - fac_lon_i) < 1e-3
-                        and fac_lat_i >= 1
-                        and fac_lon_i >= 1
-                        and (ds_proc.dims["lat"] % fac_lat_i == 0)
-                        and (ds_proc.dims["lon"] % fac_lon_i == 0)
-                    ):
-                        soilw_regridded = ds_proc[var.name].coarsen(
-                            lat=fac_lat_i, lon=fac_lon_i, boundary="trim"
-                        ).mean()
-                        # Calculate target grid coordinates for exact alignment
-                        nlat_target = len(ds_target_grid.lat)
-                        nlon_target = len(ds_target_grid.lon)
-                        if soilw_regridded.sizes["lat"] == nlat_target and soilw_regridded.sizes["lon"] == nlon_target:
-                            soilw_regridded = soilw_regridded.assign_coords(
-                                lat=ds_target_grid.lat, lon=ds_target_grid.lon
-                            )
-                        regrid_method = f"block-mean coarsen (lat x{fac_lat_i}, lon x{fac_lon_i})"
-                        regridder_info = "Used xarray.coarsen(...).mean() due to integer multiple grid ratio (preferred)"
-        except Exception:
-            soilw_regridded = None
+    try:
+        if ("lat" in ds_proc.dims) and ("lon" in ds_proc.dims):
+            lat_vals = np.asarray(ds_proc["lat"].values, dtype="float64")
+            lon_vals = np.asarray(ds_proc["lon"].values, dtype="float64")
+            dlat = float(np.nanmedian(np.abs(np.diff(lat_vals)))) if lat_vals.size > 1 else np.nan
+            dlon = float(np.nanmedian(np.abs(np.diff(lon_vals)))) if lon_vals.size > 1 else np.nan
+            if np.isfinite(dlat) and np.isfinite(dlon) and dlat > 0 and dlon > 0:
+                fac_lat = regrid_resolution / dlat
+                fac_lon = regrid_resolution / dlon
+                fac_lat_i = max(1, int(round(fac_lat)))
+                fac_lon_i = max(1, int(round(fac_lon)))
+                if (
+                    abs(fac_lat - fac_lat_i) < 1e-3
+                    and abs(fac_lon - fac_lon_i) < 1e-3
+                    and fac_lat_i >= 1
+                    and fac_lon_i >= 1
+                    and (ds_proc.dims["lat"] % fac_lat_i == 0)
+                    and (ds_proc.dims["lon"] % fac_lon_i == 0)
+                ):
+                    soilw_regridded = ds_proc[var.name].coarsen(
+                        lat=fac_lat_i, lon=fac_lon_i, boundary="trim"
+                    ).mean(skipna=True)
+                    nlat_target = len(ds_target_grid.lat)
+                    nlon_target = len(ds_target_grid.lon)
+                    if soilw_regridded.sizes["lat"] == nlat_target and soilw_regridded.sizes["lon"] == nlon_target:
+                        soilw_regridded = soilw_regridded.assign_coords(
+                            lat=ds_target_grid.lat, lon=ds_target_grid.lon
+                        )
+                    regrid_method = f"block-mean coarsen (lat x{fac_lat_i}, lon x{fac_lon_i})"
+                    regridder_info = "Used xarray.coarsen(...).mean() — integer multiple grid ratio"
+    except Exception:
+        soilw_regridded = None
 
     if soilw_regridded is None and _HAS_XESMF:
-        regridder = xe.Regridder(
-            ds_proc, ds_target_grid, method="bilinear", periodic=True, unmapped_to_nan=True
-        )
+        # Use provided regridder or build one (caller can cache and reuse)
+        if regridder is None:
+            regridder = xe.Regridder(
+                ds_proc, ds_target_grid, method="bilinear", periodic=True, unmapped_to_nan=True
+            )
         soilw_regridded = regridder(ds_proc[var.name], keep_attrs=True)
         regrid_method = "bilinear (xesmf)"
         regridder_info = str(regridder)
     elif soilw_regridded is None:
-        # Prefer block-averaging (coarsen) when source grid is an integer multiple of target
-        can_coarsen = False
-        try:
-            if ("lat" in ds_proc.dims) and ("lon" in ds_proc.dims):
-                lat_vals = np.asarray(ds_proc["lat"].values, dtype="float64")
-                lon_vals = np.asarray(ds_proc["lon"].values, dtype="float64")
-                # Estimate source resolution (absolute median step)
-                dlat = float(np.nanmedian(np.abs(np.diff(lat_vals)))) if lat_vals.size > 1 else np.nan
-                dlon = float(np.nanmedian(np.abs(np.diff(lon_vals)))) if lon_vals.size > 1 else np.nan
-                if np.isfinite(dlat) and np.isfinite(dlon) and dlat > 0 and dlon > 0:
-                    fac_lat = regrid_resolution / dlat
-                    fac_lon = regrid_resolution / dlon
-                    # Check near-integer factors within small tolerance
-                    fac_lat_i = max(1, int(round(fac_lat)))
-                    fac_lon_i = max(1, int(round(fac_lon)))
-                    if (
-                        abs(fac_lat - fac_lat_i) < 1e-3
-                        and abs(fac_lon - fac_lon_i) < 1e-3
-                        and fac_lat_i >= 1
-                        and fac_lon_i >= 1
-                        and (ds_proc.dims["lat"] % fac_lat_i == 0)
-                        and (ds_proc.dims["lon"] % fac_lon_i == 0)
-                    ):
-                        can_coarsen = True
-                        soilw_regridded = ds_proc[var.name].coarsen(
-                            lat=fac_lat_i, lon=fac_lon_i, boundary="trim"
-                        ).mean()
-                        # Assign target grid coordinates to ensure standard centers
-                        nlat_target = len(ds_target_grid.lat)
-                        nlon_target = len(ds_target_grid.lon)
-                        if soilw_regridded.sizes["lat"] == nlat_target and soilw_regridded.sizes["lon"] == nlon_target:
-                            soilw_regridded = soilw_regridded.assign_coords(
-                                lat=ds_target_grid.lat, lon=ds_target_grid.lon
-                            )
-                        regrid_method = f"block-mean coarsen (lat x{fac_lat_i}, lon x{fac_lon_i})"
-                        regridder_info = "Used xarray.coarsen(...).mean() due to integer multiple grid ratio"
-        except Exception:
-            can_coarsen = False
-
-        if not can_coarsen:
-            # Fallback using xarray interpolation (linear in both dims)
-            interp_method = "linear" if _HAS_SCIPY else "nearest"
-            soilw_regridded = ds_proc[var.name].interp(
-                lat=ds_target_grid.lat, lon=ds_target_grid.lon, method=interp_method
-            )
-            regrid_method = f"{interp_method} (xarray.interp)"
-            if _HAS_SCIPY:
-                regridder_info = "xesmf not available; used xarray.interp linear (SciPy present)"
-            else:
-                regridder_info = "xesmf/SciPy not available; used xarray.interp nearest"
+        # Fallback using xarray interpolation (linear in both dims)
+        interp_method = "linear" if _HAS_SCIPY else "nearest"
+        soilw_regridded = ds_proc[var.name].interp(
+            lat=ds_target_grid.lat, lon=ds_target_grid.lon, method=interp_method
+        )
+        regrid_method = f"{interp_method} (xarray.interp)"
+        if _HAS_SCIPY:
+            regridder_info = "xesmf not available; used xarray.interp linear (SciPy present)"
+        else:
+            regridder_info = "xesmf/SciPy not available; used xarray.interp nearest"
     log_done()
 
     # Optional volumetric conversion
@@ -399,6 +398,11 @@ def process_root_zone_soil_moisture(
         else "Regridded Root Zone Soil Moisture"
     )
     ds_final.attrs["xesmf_regridder_info"] = regridder_info
+    log_done()
+
+    # Apply land mask and latitude clipping
+    log_step("Applying land mask and clipping to 60S–60N")
+    ds_final = _apply_land_mask_and_clip(ds_final)
     log_done()
 
     print("Finished processing. Returning dataset.")
@@ -583,6 +587,11 @@ def process_casm_soil_moisture(
     
     log_done()
     
+    # Apply land mask and latitude clipping
+    log_step("Applying land mask and clipping to 60S–60N")
+    regridded_ds = _apply_land_mask_and_clip(regridded_ds)
+    log_done()
+
     print(f"Finished CASM processing. Processed {successful_slices}/{len(time_slices)} time slices successfully.")
     return regridded_ds
 
@@ -876,6 +885,11 @@ def process_era5_land_soil_moisture(
     
     log_done()
     
+    # Apply land mask and latitude clipping
+    log_step("Applying land mask and clipping to 60S–60N")
+    ds_final = _apply_land_mask_and_clip(ds_final)
+    log_done()
+
     print("Finished ERA5-Land processing. Returning dataset with surface and rootzone variables.")
     return ds_final
 
@@ -1031,8 +1045,8 @@ def process_era5_soil_moisture(
                     and (surface_sm.sizes["lat"] % fac_lat_i == 0)
                     and (surface_sm.sizes["lon"] % fac_lon_i == 0)
                 ):
-                    surface_regridded = surface_sm.coarsen(lat=fac_lat_i, lon=fac_lon_i, boundary="trim").mean()
-                    rootzone_regridded = rootzone_sm.coarsen(lat=fac_lat_i, lon=fac_lon_i, boundary="trim").mean()
+                    surface_regridded = surface_sm.coarsen(lat=fac_lat_i, lon=fac_lon_i, boundary="trim").mean(skipna=True)
+                    rootzone_regridded = rootzone_sm.coarsen(lat=fac_lat_i, lon=fac_lon_i, boundary="trim").mean(skipna=True)
                     # Align to exact target centers when shapes match
                     if surface_regridded.sizes["lat"] == target_lat.size and surface_regridded.sizes["lon"] == target_lon.size:
                         surface_regridded = surface_regridded.assign_coords(lat=target_lat, lon=target_lon)
@@ -1131,7 +1145,12 @@ def process_era5_soil_moisture(
     ds_final.attrs["processing_method"] = "ERA5 specific processing with depth-weighted averaging"
     
     log_done()
-    
+
+    # Apply land mask and latitude clipping
+    log_step("Applying land mask and clipping to 60S–60N")
+    ds_final = _apply_land_mask_and_clip(ds_final)
+    log_done()
+
     print("Finished ERA5 processing. Returning dataset with surface and rootzone variables.")
     return ds_final
 
